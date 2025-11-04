@@ -5,9 +5,11 @@ varying vec3 vPosition;
 uniform sampler2D uDayTexture;
 uniform sampler2D uNightTexture;
 uniform sampler2D uSpecularCloudsTexture;
+uniform sampler2D uPerlinTexture;
 uniform vec3 uSunPosition;
 uniform vec3 uAtmosphereDayColor;
 uniform vec3 uAtmosphereTwilightColor;
+uniform float uTime;
 
 void main()
 {
@@ -22,8 +24,12 @@ void main()
     float dayNightCoef = smoothstep(-0.25, 0.5, sunOrientation);
     vec3 dayColor = texture(uDayTexture, vUv).rgb;
     vec3 nightColor = texture(uNightTexture, vUv).rgb;
-    vec3 specularCloudColor = texture(uSpecularCloudsTexture, vUv).rgb;
-    float cloudMix = smoothstep(0.1, 0.9, specularCloudColor.g*dayNightCoef);
+    float perlin = texture(uPerlinTexture, vec2(0.5, uTime*0.01)).r;
+    vec2 cloudvUv = vec2(vUv.x+uTime*(-0.002), vUv.y);
+    vec3 cloudColor = texture(uSpecularCloudsTexture, cloudvUv).rgb;
+    vec3 earthSpecular = texture(uSpecularCloudsTexture, vUv).rgb;
+    
+    float cloudMix = smoothstep(0.0, 0.8, cloudColor.g*dayNightCoef);
     color = mix(nightColor, dayColor, dayNightCoef);
     color += mix(color, vec3(1.0), cloudMix);
 
@@ -44,7 +50,7 @@ void main()
     float specular = dot(reflectionDirection, viewDirection);
     specular = max(specular, 0.0);
     specular = pow(specular, 30.0);
-    specular*=specularCloudColor.r;
+    specular*=earthSpecular.r;
      vec3 specularColor = mix(vec3(1.0), atmosphereColor, fresnel);
 
     color += specular * specularColor; 

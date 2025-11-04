@@ -33,7 +33,12 @@ const specularCloudsTexture = textureLoader.load(
 );
 specularCloudsTexture.colorSpace = THREE.SRGBColorSpace;
 specularCloudsTexture.anisotropy = 8;
+specularCloudsTexture.wrapS = THREE.RepeatWrapping;
+specularCloudsTexture.wrapT = THREE.RepeatWrapping;
 
+const perlinTexture = textureLoader.load("./src/38lsn/static/noise/perlin.png");
+perlinTexture.wrapS = THREE.RepeatWrapping;
+perlinTexture.wrapT = THREE.RepeatWrapping;
 /**
  * Sun
  */
@@ -85,6 +90,7 @@ const earthMaterial = new THREE.ShaderMaterial({
     uDayTexture: new THREE.Uniform(dayTexture),
     uNightTexture: new THREE.Uniform(nightTexture),
     uSpecularCloudsTexture: new THREE.Uniform(specularCloudsTexture),
+    uPerlinTexture: new THREE.Uniform(perlinTexture),
     uSunPosition: new THREE.Uniform(sun.position),
     uAtmosphereDayColor: new THREE.Uniform(
       new THREE.Color(earthOptions.atmosphere.dayColor)
@@ -92,6 +98,7 @@ const earthMaterial = new THREE.ShaderMaterial({
     uAtmosphereTwilightColor: new THREE.Uniform(
       new THREE.Color(earthOptions.atmosphere.twilightColor)
     ),
+    uTime: new THREE.Uniform(0),
   },
 });
 const earth = new THREE.Mesh(earthGeometry, earthMaterial);
@@ -197,6 +204,7 @@ const tick = () => {
   const elapsedTime = clock.getElapsedTime();
 
   earth.rotation.y = elapsedTime * 0.1;
+  earth.material.uniforms.uTime.value = elapsedTime;
 
   // Update controls
   controls.update();
